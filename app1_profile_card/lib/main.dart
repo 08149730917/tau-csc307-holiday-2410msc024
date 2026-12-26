@@ -14,7 +14,7 @@ class _StudentIdAppState extends State<StudentIdApp> {
 
   @override
   Widget build(BuildContext context) {
-    final seed = const Color(0xFF0B776B);
+    final seed = const Color(0xFF7B2D8E);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Student ID · Mohammedsiraj',
@@ -22,7 +22,7 @@ class _StudentIdAppState extends State<StudentIdApp> {
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: seed),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF4F7F5),
+        scaffoldBackgroundColor: const Color(0xFFF6F1FA),
       ),
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -56,6 +56,12 @@ class ProfileScreen extends StatelessWidget {
     final color = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
+        centerTitle: true,
+        elevation: 0,
+        scrolledUnderElevation: 3,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(18)),
+        ),
         title: const Text('Student profile'),
         actions: [
           Padding(
@@ -114,6 +120,8 @@ class ProfileScreen extends StatelessWidget {
                             );
                     },
                   ),
+                  const SizedBox(height: 16),
+                  SizedBox(width: double.infinity, child: _about(context)),
                 ],
               ),
             ),
@@ -128,75 +136,100 @@ class ProfileScreen extends StatelessWidget {
     return Card(
       elevation: 0,
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(height: 9, color: color.primary),
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 35,
-                      backgroundColor: color.primaryContainer,
-                      child: Text(
-                        'MS',
-                        style: TextStyle(
-                          color: color.onPrimaryContainer,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 22,
+      color: Colors.transparent,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [color.primaryContainer, color.tertiaryContainer],
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(height: 9, color: color.primary),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 35,
+                        backgroundColor: color.primaryContainer,
+                        child: Text(
+                          'MS',
+                          style: TextStyle(
+                            color: color.onPrimaryContainer,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 22,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            studentName,
-                            maxLines: 3,
-                            softWrap: true,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleLarge
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            'Student · Thomas Adewumi University',
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: color.onSurfaceVariant),
-                          ),
-                        ],
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              studentName,
+                              maxLines: 3,
+                              softWrap: true,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.w700),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              'Student · Thomas Adewumi University',
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(color: color.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 27),
-                _field(context, 'MATRIC NUMBER', matricNumber),
-                const SizedBox(height: 17),
-                _field(context, 'DEPARTMENT', '[Department to be added]'),
-                const SizedBox(height: 17),
-                _field(context, 'CURRENT LEVEL', '[Level to be added]'),
-                const SizedBox(height: 22),
-                Text(
-                  'About',
-                  style: Theme.of(context).textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  '[Add a short bio here.]',
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(height: 1.55, color: color.onSurfaceVariant),
-                ),
-              ],
+                    ],
+                  ),
+                  const SizedBox(height: 27),
+                  _field(context, 'MATRIC NUMBER', matricNumber),
+                  const SizedBox(height: 17),
+                  _field(context, 'DEPARTMENT', '[Department to be added]'),
+                  const SizedBox(height: 17),
+                  _field(context, 'CURRENT LEVEL', '[Level to be added]'),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _about(BuildContext context) {
+    final color = Theme.of(context).colorScheme;
+    return Card(
+      elevation: 0,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'About',
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              '[Add a short bio here.]',
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(height: 1.55, color: color.onSurfaceVariant),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -235,7 +268,13 @@ class ProfileScreen extends StatelessWidget {
             '[GitHub handle to be added]',
           ),
           const SizedBox(height: 8),
-          const Divider(),
+          Divider(
+            height: 22,
+            thickness: 1.6,
+            indent: 4,
+            endIndent: 4,
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
           ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
             leading: const Icon(Icons.verified_user_outlined),

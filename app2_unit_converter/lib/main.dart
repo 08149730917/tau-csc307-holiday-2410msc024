@@ -9,9 +9,9 @@ class CampusToolsApp extends StatelessWidget {
     title: 'Campus tools',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF4654A5)),
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFB4531A)),
       useMaterial3: true,
-      scaffoldBackgroundColor: const Color(0xFFF6F6FA),
+      scaffoldBackgroundColor: const Color(0xFFFAF4EE),
     ),
     home: const ToolsHome(),
   );
@@ -226,10 +226,19 @@ class _ToolsHomeState extends State<ToolsHome>
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
+      centerTitle: true,
       title: const Text('Campus tools'),
       bottom: TabBar(
         controller: _tabs,
         isScrollable: true,
+        indicator: BoxDecoration(
+          color: Theme.of(context).colorScheme.primaryContainer,
+          borderRadius: BorderRadius.circular(24),
+        ),
+        indicatorSize: TabBarIndicatorSize.tab,
+        labelColor: Theme.of(context).colorScheme.onPrimaryContainer,
+        unselectedLabelColor:
+            Theme.of(context).colorScheme.onSurfaceVariant,
         tabs: const [
           Tab(text: 'Convert', icon: Icon(Icons.swap_horiz)),
           Tab(text: 'CGPA', icon: Icon(Icons.school_outlined)),
@@ -281,36 +290,37 @@ class _ToolsHomeState extends State<ToolsHome>
                     }),
                     'To',
                   );
+                  final units = Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [from, const SizedBox(height: 12), to],
+                  );
+                  final valueField = TextField(
+                    controller: _value,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                      signed: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Value',
+                      hintText: 'Enter a number',
+                      border: OutlineInputBorder(),
+                      prefixIcon: Icon(Icons.numbers),
+                    ),
+                  );
                   if (constraints.maxWidth < 420) {
                     return Column(
-                      children: [from, const SizedBox(height: 12), to],
+                      children: [units, const SizedBox(height: 16), valueField],
                     );
                   }
                   return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(child: from),
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 8),
-                        child: Icon(Icons.arrow_forward),
-                      ),
-                      Expanded(child: to),
+                      Expanded(child: units),
+                      const SizedBox(width: 16),
+                      Expanded(child: valueField),
                     ],
                   );
                 },
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _value,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                  signed: true,
-                ),
-                decoration: const InputDecoration(
-                  labelText: 'Value',
-                  hintText: 'Enter a number',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.numbers),
-                ),
               ),
               const SizedBox(height: 16),
               SizedBox(
@@ -322,19 +332,47 @@ class _ToolsHomeState extends State<ToolsHome>
                 ),
               ),
               if (_result != null) ...[
-                const SizedBox(height: 16),
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(14),
+                const SizedBox(height: 20),
+                Card(
+                  elevation: 0,
+                  margin: EdgeInsets.zero,
+                  color: Theme.of(context).colorScheme.primaryContainer,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
                   ),
-                  child: Text(
-                    _result!,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: Theme.of(context).colorScheme.onSecondaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24,
+                      vertical: 28,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'RESULT',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                letterSpacing: 3,
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
+                              ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          _result!,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
+                              ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

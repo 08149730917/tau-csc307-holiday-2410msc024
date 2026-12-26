@@ -10,9 +10,9 @@ class BudgetApp extends StatelessWidget {
     title: 'Pocket ledger',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF9B4D2F)),
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1E7A5A)),
       useMaterial3: true,
-      scaffoldBackgroundColor: const Color(0xFFFAF7F4),
+      scaffoldBackgroundColor: const Color(0xFFF1F7F4),
     ),
     home: const LedgerHome(),
   );
@@ -119,6 +119,9 @@ class _LedgerHomeState extends State<LedgerHome> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: const Text('Pocket ledger'),
+      centerTitle: true,
+      backgroundColor: Theme.of(context).colorScheme.primary,
+      foregroundColor: Theme.of(context).colorScheme.onPrimary,
       actions: [
         IconButton(
           tooltip: 'Add transaction',
@@ -149,6 +152,8 @@ class _LedgerHomeState extends State<LedgerHome> {
             ),
           ),
           const SizedBox(height: 18),
+          _filters(),
+          const SizedBox(height: 18),
           _summary(),
           const SizedBox(height: 25),
           Row(
@@ -169,8 +174,6 @@ class _LedgerHomeState extends State<LedgerHome> {
             ],
           ),
           const SizedBox(height: 10),
-          _filters(),
-          const SizedBox(height: 8),
           if (_visible.isEmpty)
             _emptyState()
           else
@@ -181,6 +184,7 @@ class _LedgerHomeState extends State<LedgerHome> {
   );
 
   Widget _summary() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Container(
         width: double.infinity,
@@ -220,26 +224,18 @@ class _LedgerHomeState extends State<LedgerHome> {
         ),
       ),
       const SizedBox(height: 10),
-      Row(
-        children: [
-          Expanded(
-            child: _amountCard(
-              'Income',
-              _income,
-              Icons.south_west,
-              const Color(0xFF2E7554),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _amountCard(
-              'Expenses',
-              _expenses,
-              Icons.north_east,
-              const Color(0xFFAB4C36),
-            ),
-          ),
-        ],
+      _amountCard(
+        'Income',
+        _income,
+        Icons.south_west,
+        const Color(0xFF2E7554),
+      ),
+      const SizedBox(height: 10),
+      _amountCard(
+        'Expenses',
+        _expenses,
+        Icons.north_east,
+        const Color(0xFFAB4C36),
       ),
     ],
   );
@@ -247,19 +243,37 @@ class _LedgerHomeState extends State<LedgerHome> {
   Widget _amountCard(String label, double amount, IconData icon, Color tone) =>
       Card(
         elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(6),
+          side: BorderSide(color: tone.withValues(alpha: .55), width: 1.5),
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          child: Row(
             children: [
-              Icon(icon, color: tone),
-              const SizedBox(height: 12),
-              Text(label, style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: 4),
-              Text(
-                _money(amount),
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: tone.withValues(alpha: .12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, color: tone, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label, style: Theme.of(context).textTheme.bodyMedium),
+                    const SizedBox(height: 2),
+                    Text(
+                      _money(amount),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -477,34 +491,43 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   v == null || v.trim().isEmpty ? 'Enter a title' : null,
             ),
             const SizedBox(height: 14),
-            TextFormField(
-              controller: _amount,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: const InputDecoration(
-                labelText: 'Amount',
-                prefixText: '₦ ',
-                border: OutlineInputBorder(),
-              ),
-              validator: (v) {
-                final n = double.tryParse(v?.trim() ?? '');
-                return n == null || !n.isFinite || n <= 0
-                    ? 'Enter an amount greater than zero'
-                    : null;
-              },
-            ),
-            const SizedBox(height: 14),
-            DropdownButtonFormField<String>(
-              initialValue: _category,
-              decoration: const InputDecoration(
-                labelText: 'Category',
-                border: OutlineInputBorder(),
-              ),
-              items: ledgerCategories
-                  .map((v) => DropdownMenuItem(value: v, child: Text(v)))
-                  .toList(),
-              onChanged: (v) => setState(() => _category = v!),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: _amount,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Amount',
+                      prefixText: '₦ ',
+                      border: OutlineInputBorder(),
+                    ),
+                    validator: (v) {
+                      final n = double.tryParse(v?.trim() ?? '');
+                      return n == null || !n.isFinite || n <= 0
+                          ? 'Enter an amount greater than zero'
+                          : null;
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _category,
+                    decoration: const InputDecoration(
+                      labelText: 'Category',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: ledgerCategories
+                        .map((v) => DropdownMenuItem(value: v, child: Text(v)))
+                        .toList(),
+                    onChanged: (v) => setState(() => _category = v!),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 14),
             OutlinedButton.icon(
@@ -515,15 +538,22 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 15),
               ),
             ),
-            const SizedBox(height: 22),
-            FilledButton(
-              onPressed: _save,
-              style: FilledButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 15),
-              ),
-              child: const Text('Save transaction'),
-            ),
           ],
+        ),
+      ),
+    ),
+    bottomNavigationBar: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+        child: FilledButton(
+          onPressed: _save,
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
+          ),
+          child: const Text('Save transaction'),
         ),
       ),
     ),

@@ -12,9 +12,9 @@ class NotesApp extends StatelessWidget {
     title: 'Fieldnotes',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF315A89)),
+      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF8A2F3B)),
       useMaterial3: true,
-      scaffoldBackgroundColor: const Color(0xFFF4F6F8),
+      scaffoldBackgroundColor: const Color(0xFFF7F0F1),
     ),
     home: const NotesHome(),
   );
@@ -279,7 +279,40 @@ class _NotesHomeState extends State<NotesHome> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Fieldnotes'),
+      title: const Text(
+        'Fieldnotes',
+        style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.5),
+      ),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(68),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
+          child: TextField(
+            controller: _search,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: 'Search title or content',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _search.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Clear search',
+                      onPressed: () {
+                        _search.clear();
+                        setState(() {});
+                      },
+                      icon: const Icon(Icons.close),
+                    ),
+              filled: true,
+              fillColor: Theme.of(context).colorScheme.surface,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
+              ),
+            ),
+          ),
+        ),
+      ),
       actions: [
         IconButton(
           tooltip: 'New note',
@@ -288,10 +321,11 @@ class _NotesHomeState extends State<NotesHome> {
         ),
       ],
     ),
-    floatingActionButton: FloatingActionButton(
+    floatingActionButton: FloatingActionButton.extended(
       tooltip: 'New note',
       onPressed: _edit,
-      child: const Icon(Icons.edit_outlined),
+      icon: const Icon(Icons.edit_outlined),
+      label: const Text('New note'),
     ),
     body: SafeArea(
       child: Center(
@@ -314,31 +348,6 @@ class _NotesHomeState extends State<NotesHome> {
                       'Notes and tasks stay saved on this device.',
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 15),
-                    TextField(
-                      controller: _search,
-                      onChanged: (_) => setState(() {}),
-                      decoration: InputDecoration(
-                        hintText: 'Search title or content',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: _search.text.isEmpty
-                            ? null
-                            : IconButton(
-                                tooltip: 'Clear search',
-                                onPressed: () {
-                                  _search.clear();
-                                  setState(() {});
-                                },
-                                icon: const Icon(Icons.close),
-                              ),
-                        filled: true,
-                        fillColor: Theme.of(context).colorScheme.surface,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
-                        ),
                       ),
                     ),
                   ],
@@ -365,22 +374,33 @@ class _NotesHomeState extends State<NotesHome> {
   Widget _tile(NoteEntry note) => Card(
     elevation: 0,
     margin: const EdgeInsets.only(bottom: 10),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(6),
+      side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+    ),
     child: InkWell(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(6),
       onTap: () => _edit(note),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(6, 8, 8, 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Checkbox(
-              value: note.isDone,
-              onChanged: (_) => _toggle(note),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            width: 5,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primary,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(6),
+                bottomLeft: Radius.circular(6),
               ),
             ),
-            Expanded(
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
               child: Padding(
                 padding: const EdgeInsets.only(top: 8, bottom: 5),
                 child: Column(
@@ -452,8 +472,18 @@ class _NotesHomeState extends State<NotesHome> {
                 const PopupMenuItem(value: 'delete', child: Text('Delete')),
               ],
             ),
+            Checkbox(
+              value: note.isDone,
+              onChanged: (_) => _toggle(note),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(5),
+              ),
+            ),
           ],
         ),
+      ),
+    ),
+        ],
       ),
     ),
   );
